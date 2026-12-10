@@ -93,6 +93,30 @@ end
 local IMAGE_DIR = "/storage/emulated/0/Pictures/CalendarWeather"
 local IMAGE_PATH = IMAGE_DIR .. "/calendar-weather.png"
 
+-- File do KOReader ghi không tự vào thư viện ảnh: báo Android quét thì màn chọn ảnh ngủ mới thấy.
+local function scanImage()
+    local ok, err = pcall(function()
+        local android = require("android")
+        android.jni:context(android.app.activity.vm, function(jni)
+            local env = jni.env
+            local String = env[0].FindClass(env, "java/lang/String")
+            local path = env[0].NewStringUTF(env, IMAGE_PATH)
+            local paths = env[0].NewObjectArray(env, 1, String, path)
+            local Scanner = env[0].FindClass(env, "android/media/MediaScannerConnection")
+            local scanFile = env[0].GetStaticMethodID(env, Scanner, "scanFile",
+                "(Landroid/content/Context;[Ljava/lang/String;[Ljava/lang/String;"
+                .. "Landroid/media/MediaScannerConnection$OnScanCompletedListener;)V")
+            env[0].CallStaticVoidMethod(env, Scanner, scanFile, android.app.activity.clazz, paths, nil, nil)
+            if env[0].ExceptionCheck(env) ~= 0 then env[0].ExceptionClear(env) end
+            env[0].DeleteLocalRef(env, Scanner)
+            env[0].DeleteLocalRef(env, paths)
+            env[0].DeleteLocalRef(env, path)
+            env[0].DeleteLocalRef(env, String)
+        end)
+    end)
+    if not ok then logger.warn("lunarweather: không báo được thư viện ảnh", err) end
+end
+
 local function exportImage(ui)
     local ok, err = pcall(function()
         lfs.mkdir(IMAGE_DIR)
@@ -105,7 +129,11 @@ local function exportImage(ui)
         bb:free()
         assert(lfs.attributes(IMAGE_PATH, "mode") == "file", "image not written")
     end)
-    if not ok then logger.warn("lunarweather: không xuất được ảnh", err) end
+    if ok then
+        scanImage()
+    else
+        logger.warn("lunarweather: không xuất được ảnh", err)
+    end
     return ok
 end
 
