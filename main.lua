@@ -6,6 +6,8 @@ local Dispatcher = require("dispatcher")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local GestureRange = require("ui/gesturerange")
 local InfoMessage = require("ui/widget/infomessage")
+local InputDialog = require("ui/widget/inputdialog")
+local ButtonDialog = require("ui/widget/buttondialog")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local LuaSettings = require("luasettings")
 local NetworkMgr = require("ui/network/manager")
@@ -131,6 +133,26 @@ function LunarWeather:onSuspend()
     self:refreshImage()
 end
 
+-- Đánh thức máy hoặc vừa có mạng: nếu đang dùng ảnh/màn hình ngủ mà thời tiết đã cũ thì tải lại.
+-- Không tự bật Wi-Fi.
+function LunarWeather:autoUpdate()
+    if not (settings:isTrue("export_image") or settings:isTrue("sleep_screen")) then return end
+    -- Chờ vài giây cho Wi-Fi nối lại sau khi thức dậy.
+    UIManager:scheduleIn(5, function()
+        if Weather.isStale(settings) and NetworkMgr:isConnected() and Weather.fetch(settings) then
+            self:refreshImage()
+        end
+    end)
+end
+
+function LunarWeather:onResume()
+    self:autoUpdate()
+end
+
+function LunarWeather:onNetworkConnected()
+    self:autoUpdate()
+end
+
 function LunarWeather:show()
     local screen = FullScreen:new{ content = View.build(self.ui, settings) }
     UIManager:show(screen)
@@ -162,18 +184,82 @@ function LunarWeather:updateWeather()
     end)
 end
 
+function LunarWeather:setCity(index, custom)
+    if custom then
+        settings:saveSetting("custom_city", custom)
+    else
+        settings:delSetting("custom_city")
+        settings:saveSetting("city", index)
+    end
+    settings:flush()
+    self:updateWeather()
+end
+
+function LunarWeather:searchCity()
+    local dialog
+    dialog = InputDialog:new{
+        title = "City name",
+        input_hint = "e.g. Tokyo",
+        buttons = {{
+            { text = "Cancel", id = "close", callback = function() UIManager:close(dialog) end },
+            {
+                text = "Search",
+                is_enter_default = true,
+                callback = function()
+                    local query = dialog:getInputText():gsub("^%s+", ""):gsub("%s+$", "")
+                    if query == "" then return end
+                    UIManager:close(dialog)
+                    NetworkMgr:runWhenOnline(function() self:chooseCity(query) end)
+                end,
+            },
+        }},
+    }
+    UIManager:show(dialog)
+    dialog:onShowKeyboard()
+end
+
+function LunarWeather:chooseCity(query)
+    local found = Weather.search(query)
+    if not found or #found == 0 then
+        UIManager:show(InfoMessage:new{ text = found and "No city found" or "Could not search for the city" })
+        return
+    end
+    local dialog
+    local buttons = {}
+    for _, city in ipairs(found) do
+        table.insert(buttons, {{
+            text = city.label,
+            callback = function()
+                UIManager:close(dialog)
+                self:setCity(nil, { name = city.name, lat = city.lat, lon = city.lon })
+            end,
+        }})
+    end
+    dialog = ButtonDialog:new{ title = "Choose a city", buttons = buttons }
+    UIManager:show(dialog)
+end
+
 function LunarWeather:cityMenu()
-    local items = {}
+    local items = {
+        { text = "Search for a city…", keep_menu_open = true, callback = function() self:searchCity() end },
+    }
+    local custom = settings:readSetting("custom_city")
+    if custom then
+        table.insert(items, {
+            text = custom.name,
+            radio = true,
+            checked_func = function() return settings:readSetting("custom_city") ~= nil end,
+            callback = function() end,
+        })
+    end
     for i, city in ipairs(Weather.CITIES) do
         table.insert(items, {
             text = city[1],
             radio = true,
-            checked_func = function() return Weather.city(settings) == i end,
-            callback = function()
-                settings:saveSetting("city", i)
-                settings:flush()
-                self:updateWeather()
+            checked_func = function()
+                return not settings:readSetting("custom_city") and Weather.city(settings) == i
             end,
+            callback = function() self:setCity(i) end,
         })
     end
     return items
@@ -187,7 +273,7 @@ function LunarWeather:addToMainMenu(menu_items)
             { text = "Open", callback = function() self:show() end },
             { text = "Update weather", callback = function() self:updateWeather() end },
             {
-                text_func = function() return "City: " .. Weather.CITIES[Weather.city(settings)][1] end,
+                text_func = function() return "City: " .. Weather.location(settings).name end,
                 sub_item_table_func = function() return self:cityMenu() end,
             },
         },

@@ -6,7 +6,7 @@ A one-screen dashboard for KOReader: weather, a Vietnamese lunar calendar and th
 
 ## Features
 
-- **Weather**: current conditions and a 3-day forecast from [Open-Meteo](https://open-meteo.com/) (no API key needed), for 10 cities in Vietnam.
+- **Weather**: current conditions and a 3-day forecast from [Open-Meteo](https://open-meteo.com/) (no API key needed), for any city: pick a Vietnamese city from the list or search by name.
 - **Calendar**: monthly view with lunar dates, Can Chi names, holidays and a countdown to the next one. Days with reading activity are outlined.
 - **Current book**: large cover, progress, page number, time read, estimated time left, number of reading days and last read time.
 - **Gesture support**: assign the screen to a gesture. Tap anywhere to close it.
@@ -28,7 +28,7 @@ Open the **Tools** menu and choose **Calendar & Weather**:
 |---|---|
 | Open | Open the dashboard |
 | Update weather | Update the weather now |
-| City | Choose a city |
+| City | Pick a city or search for any city by name |
 | Save sleep screen image | Android only: keep a sleep screen image up to date |
 | Use as sleep screen | Other devices: show the dashboard when sleeping |
 
@@ -37,7 +37,7 @@ Open the **Tools** menu and choose **Calendar & Weather**:
 1. Turn on **Save sleep screen image**.
 2. In the device settings (Boox: Settings → Screensaver), choose `Pictures/CalendarWeather/calendar-weather.png`.
 
-The image is redrawn when KOReader goes to sleep or to the background. If you do not open KOReader for a while, the date on it will be out of date.
+The image is redrawn when KOReader goes to sleep or to the background. After waking up with Wi-Fi connected, weather older than 2 hours is refreshed too. If you do not open KOReader for a while, the date on it will be out of date.
 
 When you open the dashboard while connected, weather older than 2 hours is refreshed automatically. The plugin never turns Wi-Fi on by itself when you open the dashboard.
 
@@ -45,5 +45,5 @@ When you open the dashboard while connected, weather older than 2 hours is refre
 
 - Tested on a Boox Palma (Android) with KOReader v2026.07.1.
 - Reading time and reading days come from KOReader's built-in **Reading statistics** plugin.
-- Only the coordinates of the selected city are sent to the weather service.
+- Only the coordinates of the selected city are sent to the weather service, plus the city name when you search for one.
 - The lunar calendar uses Hồ Ngọc Đức's algorithm for the UTC+7 time zone.

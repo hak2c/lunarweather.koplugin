@@ -55,7 +55,7 @@ local function box(width, content)
 end
 
 local function weatherBox(settings, width)
-    local city = Weather.CITIES[Weather.city(settings)][1]
+    local city = Weather.location(settings).name
     local w = Weather.cached(settings)
     local col = VerticalGroup:new{ align = "center" }
     local today
@@ -70,7 +70,8 @@ local function weatherBox(settings, width)
         return box(width, col)
     end
     local d = w.days[today]
-    table.insert(col, text(string.format("%s · %.0f° · %s", city, w.temp, Weather.describe(w.code)), 22, true))
+    table.insert(col, text(string.format("%s · %.0f° · %s", city, w.temp, Weather.describe(w.code)), 22, true,
+        BLACK, width - px(24)))
     table.insert(col, text(string.format("High %.0f° · Low %.0f° · Rain %d%%", d.max, d.min, d.rain), 14))
     local row = HorizontalGroup:new{ align = "top" }
     local cell = math.floor((width - px(24)) / 3)
