@@ -1,6 +1,6 @@
 # Calendar & Weather for KOReader
 
-A one-screen dashboard for KOReader: weather, a Vietnamese lunar calendar and the book you are reading, with its cover. It appears in the menu as **Lịch & thời tiết**. The interface is in Vietnamese.
+A one-screen dashboard for KOReader: weather, a Vietnamese lunar calendar and the book you are reading, with its cover. It appears in the menu as **Calendar & Weather**.
 
 <img src="screenshots/dashboard.png" alt="Dashboard with weather, monthly lunar calendar and current book" width="360">
 
@@ -10,7 +10,7 @@ A one-screen dashboard for KOReader: weather, a Vietnamese lunar calendar and th
 - **Calendar**: monthly view with lunar dates, Can Chi names, holidays and a countdown to the next one. Days with reading activity are outlined.
 - **Current book**: large cover, progress, page number, time read, estimated time left, number of reading days and last read time.
 - **Gesture support**: assign the screen to a gesture. Tap anywhere to close it.
-- **Sleep screen** (non-Android only, untested): optionally show the dashboard when the device sleeps. Android devices such as Boox draw their own sleep screen, so the option is hidden there.
+- **Sleep screen**: on Android (Boox etc.) the dashboard is saved as an image you can use as the device screensaver. On other devices KOReader can show it directly when sleeping (untested).
 
 ## Install
 
@@ -22,14 +22,22 @@ Install it from the Storefront plugin, or by hand:
 
 ## Usage
 
-Open the **Tools** menu and choose **Lịch & thời tiết**:
+Open the **Tools** menu and choose **Calendar & Weather**:
 
-| Menu item | Meaning |
+| Menu item | What it does |
 |---|---|
-| Mở | Open the dashboard |
-| Cập nhật thời tiết | Update the weather now |
-| Thành phố | Choose a city |
-| Dùng làm màn hình ngủ | Use as sleep screen (not shown on Android) |
+| Open | Open the dashboard |
+| Update weather | Update the weather now |
+| City | Choose a city |
+| Save sleep screen image | Android only: keep a sleep screen image up to date |
+| Use as sleep screen | Other devices: show the dashboard when sleeping |
+
+## Sleep screen on Android / Boox
+
+1. Turn on **Save sleep screen image**.
+2. In the device settings (Boox: Settings → Screensaver), choose `Pictures/CalendarWeather/calendar-weather.png`.
+
+The image is redrawn when KOReader goes to sleep or to the background. If you do not open KOReader for a while, the date on it will be out of date.
 
 When you open the dashboard while connected, weather older than 2 hours is refreshed automatically. The plugin never turns Wi-Fi on by itself when you open the dashboard.
 

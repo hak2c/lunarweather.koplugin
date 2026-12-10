@@ -4,10 +4,10 @@ local logger = require("logger")
 local Weather = {}
 
 Weather.CITIES = {
-    { "Hà Nội", 21.03, 105.85 }, { "Hải Phòng", 20.86, 106.68 }, { "Hạ Long", 20.95, 107.08 },
-    { "Vinh", 18.68, 105.68 }, { "Huế", 16.46, 107.59 }, { "Đà Nẵng", 16.07, 108.22 },
-    { "Nha Trang", 12.24, 109.19 }, { "Đà Lạt", 11.94, 108.44 }, { "TP. Hồ Chí Minh", 10.82, 106.63 },
-    { "Cần Thơ", 10.04, 105.75 },
+    { "Hanoi", 21.03, 105.85 }, { "Hai Phong", 20.86, 106.68 }, { "Ha Long", 20.95, 107.08 },
+    { "Vinh", 18.68, 105.68 }, { "Hue", 16.46, 107.59 }, { "Da Nang", 16.07, 108.22 },
+    { "Nha Trang", 12.24, 109.19 }, { "Da Lat", 11.94, 108.44 }, { "Ho Chi Minh City", 10.82, 106.63 },
+    { "Can Tho", 10.04, 105.75 },
 }
 
 local MAX_AGE = 2 * 3600
@@ -77,16 +77,16 @@ end
 
 --- Mô tả ngắn cho mã thời tiết WMO.
 function Weather.describe(code)
-    if code == 0 then return "Trời quang" end
-    if code <= 2 then return "Ít mây" end
-    if code == 3 then return "Nhiều mây" end
-    if code <= 48 then return "Sương mù" end
-    if code <= 57 then return "Mưa phùn" end
-    if code <= 67 then return "Mưa" end
-    if code <= 77 then return "Tuyết" end
-    if code <= 82 then return "Mưa rào" end
-    if code <= 86 then return "Mưa tuyết" end
-    return "Dông"
+    if code == 0 then return "Clear" end
+    if code <= 2 then return "Partly cloudy" end
+    if code == 3 then return "Cloudy" end
+    if code <= 48 then return "Fog" end
+    if code <= 57 then return "Drizzle" end
+    if code <= 67 then return "Rain" end
+    if code <= 77 then return "Snow" end
+    if code <= 82 then return "Showers" end
+    if code <= 86 then return "Snow showers" end
+    return "Thunderstorm"
 end
 
 return Weather

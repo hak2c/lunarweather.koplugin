@@ -117,13 +117,13 @@ end
 
 -- Ngày lễ, khoá "ngày/tháng".
 local SOLAR = {
-    ["1/1"] = "Tết Dương lịch", ["30/4"] = "Ngày Giải phóng 30/4",
-    ["1/5"] = "Quốc tế Lao động", ["2/9"] = "Quốc khánh 2/9",
+    ["1/1"] = "New Year's Day", ["30/4"] = "Reunification Day",
+    ["1/5"] = "Labour Day", ["2/9"] = "National Day",
 }
 local LUNAR = {
-    ["1/1"] = "Tết Nguyên Đán", ["2/1"] = "Mùng 2 Tết", ["3/1"] = "Mùng 3 Tết",
-    ["15/1"] = "Rằm tháng Giêng", ["10/3"] = "Giỗ Tổ Hùng Vương", ["5/5"] = "Tết Đoan Ngọ",
-    ["15/7"] = "Lễ Vu Lan", ["15/8"] = "Tết Trung Thu", ["23/12"] = "Ông Công Ông Táo",
+    ["1/1"] = "Lunar New Year", ["2/1"] = "2nd day of Tet", ["3/1"] = "3rd day of Tet",
+    ["15/1"] = "First Full Moon", ["10/3"] = "Hung Kings' Day", ["5/5"] = "Doan Ngo Festival",
+    ["15/7"] = "Ghost Festival", ["15/8"] = "Mid-Autumn Festival", ["23/12"] = "Kitchen Gods' Day",
 }
 
 --- Tên ngày lễ rơi vào ngày dương này, hoặc nil.

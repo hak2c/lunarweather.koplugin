@@ -24,8 +24,10 @@ local Weather = require("lw_weather")
 local Screen = Device.screen
 local BLACK, WHITE, GRAY = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_WHITE, Blitbuffer.COLOR_DARK_GRAY
 
-local WEEKDAYS = { "Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy" }
-local SHORT = { "CN", "T2", "T3", "T4", "T5", "T6", "T7" }
+local WEEKDAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local SHORT = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
+local MONTHS = { "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December" }
 
 local function px(n) return Screen:scaleBySize(n) end
 
@@ -64,12 +66,12 @@ local function weatherBox(settings, width)
         end
     end
     if not today then
-        table.insert(col, text(city .. (w and ": dữ liệu thời tiết đã cũ" or ": chưa có thời tiết (bật Wi-Fi rồi mở lại)"), 16))
+        table.insert(col, text(city .. (w and ": weather data is out of date" or ": no weather yet (turn on Wi-Fi and reopen)"), 16))
         return box(width, col)
     end
     local d = w.days[today]
     table.insert(col, text(string.format("%s · %.0f° · %s", city, w.temp, Weather.describe(w.code)), 22, true))
-    table.insert(col, text(string.format("Cao %.0f° · Thấp %.0f° · Khả năng mưa %d%%", d.max, d.min, d.rain), 14))
+    table.insert(col, text(string.format("High %.0f° · Low %.0f° · Rain %d%%", d.max, d.min, d.rain), 14))
     local row = HorizontalGroup:new{ align = "top" }
     local cell = math.floor((width - px(24)) / 3)
     for n = today + 1, math.min(today + 3, #w.days) do
@@ -85,7 +87,7 @@ local function weatherBox(settings, width)
     end
     table.insert(col, gap(6))
     table.insert(col, row)
-    table.insert(col, text("Cập nhật " .. os.date("%H:%M %d/%m", w.at), 10, false, GRAY))
+    table.insert(col, text("Updated " .. os.date("%H:%M %d/%m", w.at), 10, false, GRAY))
     return box(width, col)
 end
 
@@ -114,16 +116,16 @@ local function calendarBox(width, row_h)
     local now = os.date("*t")
     local col = VerticalGroup:new{ align = "center" }
     local ld, lm, ly, leap = Lunar.fromSolar(now.day, now.month, now.year)
-    table.insert(col, text(string.format("Tháng %d/%d", now.month, now.year), 18, true))
-    table.insert(col, text(string.format("%s %d/%d · Âm lịch %d/%d%s", WEEKDAYS[now.wday], now.day, now.month,
-        ld, lm, leap and " nhuận" or ""), 15, true))
-    table.insert(col, text(string.format("Ngày %s · Tháng %s · Năm %s", Lunar.dayName(now.day, now.month, now.year),
+    table.insert(col, text(string.format("%s %d", MONTHS[now.month], now.year), 18, true))
+    table.insert(col, text(string.format("%s %d/%d · Lunar %d/%d%s", WEEKDAYS[now.wday], now.day, now.month,
+        ld, lm, leap and " (leap)" or ""), 15, true))
+    table.insert(col, text(string.format("Day %s · Month %s · Year %s", Lunar.dayName(now.day, now.month, now.year),
         Lunar.monthName(lm, ly), Lunar.yearName(ly)), 12, false, GRAY, width - px(24)))
     table.insert(col, gap(4))
 
     local cell_w = math.floor((width - px(24)) / 7)
     local head = HorizontalGroup:new{}
-    for _, name in ipairs({ "T2", "T3", "T4", "T5", "T6", "T7", "CN" }) do
+    for _, name in ipairs({ "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }) do
         local t = text(name, 12, false, GRAY)
         table.insert(head, CenterContainer:new{ dimen = Geom:new{ w = cell_w, h = t:getSize().h }, t })
     end
@@ -173,15 +175,15 @@ local function calendarBox(width, row_h)
     local today_name = Lunar.holiday(now.day, now.month, now.year)
     local note
     if today_name then
-        note = "★ Hôm nay: " .. today_name
+        note = "★ Today: " .. today_name
     else
         local n, name = Lunar.nextHoliday(now.day, now.month, now.year)
-        note = n and string.format("★ Còn %d ngày đến %s", n, name) or ""
+        note = n and string.format("★ %d %s until %s", n, n == 1 and "day" or "days", name) or ""
     end
     table.insert(col, gap(4))
     table.insert(col, text(note, 12, true, BLACK, width - px(24)))
     local minutes = math.floor((read[now.day] or 0) / 60)
-    table.insert(col, text(string.format("Hôm nay đọc %d phút · □ ngày có đọc", minutes), 11, false, GRAY))
+    table.insert(col, text(string.format("%d min read today · □ reading days", minutes), 11, false, GRAY))
     return box(width, col)
 end
 
@@ -217,8 +219,8 @@ end
 
 local function duration(seconds)
     local h, m = math.floor(seconds / 3600), math.floor(seconds % 3600 / 60)
-    if h > 0 then return string.format("%d giờ %d phút", h, m) end
-    return string.format("%d phút", m)
+    if h > 0 then return string.format("%d h %d min", h, m) end
+    return string.format("%d min", m)
 end
 
 -- Sách đang mở, hoặc cuốn mở gần nhất.
@@ -249,7 +251,7 @@ end
 local function bookBox(ui, width, height)
     local book = currentBook(ui)
     if not book then
-        return box(width, text("Chưa mở sách nào", 16))
+        return box(width, text("No book opened yet", 16))
     end
     local inner = width - px(24)
     local row = HorizontalGroup:new{ align = "center" }
@@ -280,7 +282,7 @@ local function bookBox(ui, width, height)
         table.insert(info, gap(10))
         table.insert(info, ProgressWidget:new{ width = text_w, height = px(12), percentage = book.percent })
         table.insert(info, gap(4))
-        table.insert(info, text(string.format("Đã đọc %.0f%%", book.percent * 100), 16, true))
+        table.insert(info, text(string.format("%.0f%% read", book.percent * 100), 16, true))
     end
 
     local function field(label, value)
@@ -291,15 +293,15 @@ local function bookBox(ui, width, height)
     local st = book.stats
     local pages = book.pages or (st and st.pages > 0 and st.pages) or nil
     if pages and book.percent then
-        field("Trang", string.format("%d / %d", math.floor(book.percent * pages + 0.5), pages))
+        field("Page", string.format("%d / %d", math.floor(book.percent * pages + 0.5), pages))
     end
     if st and st.seconds > 0 then
-        field("Thời gian đã đọc", duration(st.seconds))
+        field("Time read", duration(st.seconds))
         if st.read_pages > 0 and st.pages > 0 and book.percent and book.percent < 0.99 then
-            field("Còn khoảng", duration(st.seconds / st.read_pages * st.pages * (1 - book.percent)))
+            field("Time left", duration(st.seconds / st.read_pages * st.pages * (1 - book.percent)))
         end
-        field("Số ngày đọc", string.format("%d ngày", st.days))
-        if st.last then field("Đọc lần cuối", os.date("%d/%m %H:%M", st.last)) end
+        field("Days read", tostring(st.days))
+        if st.last then field("Last read", os.date("%d/%m %H:%M", st.last)) end
     end
     table.insert(row, info)
     return box(width, row)
