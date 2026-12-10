@@ -17,6 +17,10 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
+local ReadHistory = require("readhistory")
+local util = require("util")
+
+math.randomseed(os.time())
 
 local Lunar = require("lw_lunar")
 local Weather = require("lw_weather")
@@ -308,6 +312,69 @@ local function bookBox(ui, width, height)
     return box(width, row)
 end
 
+local QUOTE_MAX = 180 -- số ký tự, dài hơn thì cắt và thêm "..."
+
+local function shorten(s)
+    s = s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    local chars = util.splitToChars(s) -- cắt theo ký tự, không cắt đôi chữ có dấu
+    if #chars <= QUOTE_MAX then return s end
+    local cut = table.concat(chars, "", 1, QUOTE_MAX)
+    -- Lùi về hết từ cuối cùng, trừ chữ viết không có dấu cách (như tiếng Trung).
+    local at_space = cut:match("^(.*) ")
+    if at_space and #at_space > #cut / 2 then cut = at_space end
+    return cut .. "..."
+end
+
+-- Một highlight ngẫu nhiên trong sách đang mở và các sách trong lịch sử đọc.
+local function randomQuote(ui)
+    local quotes, seen = {}, {}
+    local function add(annotations, title, file)
+        for _, a in ipairs(annotations or {}) do
+            -- Có drawer mới là highlight, không có là đánh dấu trang.
+            if a.drawer and a.text and a.text:match("%S") then
+                table.insert(quotes, { text = a.text, title = title, file = file })
+            end
+        end
+    end
+    local function titleOf(ds, file)
+        local props = ds:readSetting("doc_props") or {}
+        if props.title and props.title ~= "" then return props.title end
+        return (file:match("([^/]+)$"):gsub("%.[^.]+$", ""))
+    end
+    local ok, err = pcall(function()
+        if ui.document and ui.annotation then
+            local file = ui.document.file
+            seen[file] = true
+            add(ui.annotation.annotations, titleOf(ui.doc_settings, file), file)
+        end
+        for _, item in ipairs(ReadHistory.hist) do
+            local file = item.file
+            if file and not seen[file] and DocSettings:hasSidecarFile(file) then
+                seen[file] = true
+                local ds = DocSettings:open(file)
+                add(ds:readSetting("annotations"), titleOf(ds, file), file)
+            end
+        end
+    end)
+    if not ok then logger.warn("lunarweather: không đọc được highlight", err) end
+    if #quotes == 0 then return end
+    return quotes[math.random(#quotes)]
+end
+
+local function quoteBox(quote, width)
+    local inner = width - px(24)
+    local col = VerticalGroup:new{
+        align = "center",
+        TextBoxWidget:new{
+            text = "“" .. shorten(quote.text) .. "”",
+            face = Font:getFace("cfont", 20), width = inner, alignment = "center",
+        },
+        gap(4),
+        text("— " .. quote.title, 14, false, GRAY, inner),
+    }
+    return box(width, col)
+end
+
 local View = {}
 
 --- Toàn bộ nội dung, vừa đúng một màn hình.
@@ -318,12 +385,19 @@ function View.build(ui, settings)
     -- Màn thấp thì thu hàng lịch lại để còn chỗ cho bìa sách.
     local row_h = math.max(px(30), math.min(px(46), math.floor(sh * 0.04)))
     local calendar = calendarBox(width, row_h)
+    local quote = randomQuote(ui)
+    local highlight = quote and quoteBox(quote, width)
     local rest = sh - weather:getSize().h - calendar:getSize().h - 2 * px(10) - px(36)
+    if highlight then rest = rest - highlight:getSize().h - px(10) end
     local cover_h = math.max(px(70), math.min(px(460), rest))
     local col = VerticalGroup:new{
         align = "center",
         weather, gap(10), calendar, gap(10), bookBox(ui, width, cover_h),
     }
+    if highlight then
+        table.insert(col, gap(10))
+        table.insert(col, highlight)
+    end
     return CenterContainer:new{ dimen = Geom:new{ w = sw, h = sh }, col }
 end
 

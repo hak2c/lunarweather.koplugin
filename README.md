@@ -9,6 +9,7 @@ A one-screen dashboard for KOReader: weather, a Vietnamese lunar calendar and th
 - **Weather**: current conditions and a 3-day forecast from [Open-Meteo](https://open-meteo.com/) (no API key needed), for any city: pick a Vietnamese city from the list or search by name.
 - **Calendar**: monthly view with lunar dates, Can Chi names, holidays and a countdown to the next one. Days with reading activity are outlined.
 - **Current book**: large cover, progress, page number, time read, estimated time left, number of reading days and last read time.
+- **Random highlight**: one of the passages you highlighted, picked at random from your reading history, with the book title. Long passages are shortened. Hidden if you have no highlights yet.
 - **Gesture support**: assign the screen to a gesture. Tap anywhere to close it.
 - **Sleep screen**: on Android (Boox etc.) the dashboard is saved as an image you can use as the device screensaver. On other devices KOReader can show it directly when sleeping (untested).
 
